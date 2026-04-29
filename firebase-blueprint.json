@@ -1,0 +1,84 @@
+{
+  "entities": {
+    "personalInfo": {
+      "title": "Personal Information",
+      "description": "Information about the portfolio owner.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "bio": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "location": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "whatsapp": { "type": "string" },
+        "social": {
+          "type": "object",
+          "properties": {
+            "linkedin": { "type": "string" },
+            "instagram": { "type": "string" },
+            "twitter": { "type": "string" },
+            "behance": { "type": "string" }
+          }
+        }
+      },
+      "required": ["name", "role", "email"]
+    },
+    "project": {
+      "title": "Project",
+      "description": "A portfolio project entry.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "link": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "type": { "type": "string", "enum": ["beginner", "intermediate", "expert"] }
+      },
+      "required": ["title", "description", "type"]
+    },
+    "skill": {
+      "title": "Skill",
+      "description": "A design tool or competence.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "icon": { "type": "string" },
+        "level": { "type": "number" },
+        "category": { "type": "string" }
+      },
+      "required": ["name", "level"]
+    },
+    "experience": {
+      "title": "Experience",
+      "description": "Work history entry.",
+      "type": "object",
+      "properties": {
+        "company": { "type": "string" },
+        "role": { "type": "string" },
+        "period": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "required": ["company", "role", "period"]
+    }
+  },
+  "firestore": {
+    "/config/identity": {
+      "schema": "personalInfo",
+      "description": "Global personal settings."
+    },
+    "/projects/{projectId}": {
+      "schema": "project",
+      "description": "List of design projects."
+    },
+    "/skills/{skillId}": {
+      "schema": "skill",
+      "description": "Technical skills and tools."
+    },
+    "/experience/{expId}": {
+      "schema": "experience",
+      "description": "Work experience timeline."
+    }
+  }
+}

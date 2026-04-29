@@ -1,0 +1,92 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Functions ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    // Admin is the specified user email
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email == "culpabehavior@gmail.com" && isEmailVerified();
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Validation Helpers ---
+
+    function isValidPersonalInfo(data) {
+      return data.keys().hasAll(['name', 'role', 'email']) 
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.role is string && data.role.size() <= 200
+        && data.email is string && data.email.size() <= 100;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['title', 'description', 'type'])
+        && data.title is string && data.title.size() <= 100
+        && data.description is string && data.description.size() <= 2000
+        && data.type in ['beginner', 'intermediate', 'expert'];
+    }
+
+    function isValidSkill(data) {
+      return data.keys().hasAll(['name', 'level'])
+        && data.name is string && data.name.size() <= 50
+        && data.level is number && data.level >= 0 && data.level <= 100;
+    }
+
+    function isValidExperience(data) {
+      return data.keys().hasAll(['company', 'role', 'period'])
+        && data.company is string && data.company.size() <= 100
+        && data.role is string && data.role.size() <= 100
+        && data.period is string && data.period.size() <= 100;
+    }
+
+    // --- Rules ---
+
+    match /config/identity {
+      allow read: if true;
+      allow write: if isAdmin() && isValidPersonalInfo(incoming());
+    }
+
+    match /projects/{projectId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(projectId) && isValidProject(incoming());
+      allow update: if isAdmin() && isValidProject(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /skills/{skillId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(skillId) && isValidSkill(incoming());
+      allow update: if isAdmin() && isValidSkill(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /experience/{expId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(expId) && isValidExperience(incoming());
+      allow update: if isAdmin() && isValidExperience(incoming());
+      allow delete: if isAdmin();
+    }
+  }
+}
